@@ -5,6 +5,9 @@ import tempfile
 import uuid
 from module1 import run_routing
 from module2 import run_kitter
+import threading
+
+solver_lock = threading.Lock()
 
 
 #Get exact folder where app.py is saved
@@ -61,9 +64,9 @@ if app_options == "Module 1: Vehicle Routing":
 
         if st.button("Run Vehicle Routing", type = "primary", use_container_width = True):
             with st.spinner("Calculating optimal delivery route[s]"):
-
                 map_output_path = os.path.join(session_dir, "route_map.html")
-                results = run_routing(csv_path = stops_path, num_vehicles = num_vehicles, vehicle_capacity = vehicle_capacity, map_output_path = map_output_path)
+                with solver_lock:
+                    results = run_routing(csv_path = stops_path, num_vehicles = num_vehicles, vehicle_capacity = vehicle_capacity, map_output_path = map_output_path)
 
                 if results.get("status") == "Success":
                     st.success("Routing Optimization Complete!")
@@ -150,7 +153,8 @@ if app_options == "Module 2: Packing Boxes Efficiently":
         if st.button("Run Optimization", type = "primary", use_container_width = True):
             with st.spinner("Calculating optimal packing arrangement..."):
                 #Display Results
-                results = run_kitter(csv_path = inventory_path, box_volume_limit = box_limit)
+                with solver_lock:
+                    results = run_kitter(csv_path = inventory_path, box_volume_limit = box_limit)
                 #Check if the solver failed due to too tight of constraints
                 status = results.get("status", "Unknown")
                 total_boxes = results.get("total_boxes", 0)
