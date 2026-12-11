@@ -31,12 +31,14 @@ def geocode_addresses(df):
                     if loc:
                         lat, lon = loc.latitude, loc.longitude
                     else:
-                        lat, lon = 0.0, 0.0
+                        raise ValueError(f"Could not find coordinates for address: '{address}'")
                     time.sleep(1.1)
+                except ValueError:
+                    raise
                 except Exception:
-                    lat, lon = 0.0, 0.0
-            latitudes.append(float(lat) if pd.notna(lat) else 0.0)
-            longitudes.append(float(lon) if pd.notna(lon) else 0.0)
+                    raise ValueError(f"Geocoding service timed out for address: '{address}'")
+            latitudes.append(float(lat)) 
+            longitudes.append(float(lon))
     df["latitude"] = latitudes
     df["longitude"] = longitudes
     return df
