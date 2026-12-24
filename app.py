@@ -186,7 +186,34 @@ if app_options == "Module 2: Packing Boxes Efficiently":
                 "Infeasible"
                 if raw_status in ("Optimal", "Feasible", "GapLimit") and total_boxes <= 0
                 else raw_status
+            )           
+            manifest = results.get("manifest") or {}
+            units_per_box = (
+                sum(float(v) for v in manifest.values() if pd.notna(v))
+                if isinstance(manifest, dict)
+                else 0.0
             )
+            total_items_packed = (
+                total_boxes * units_per_box
+                if metric_status != "Infeasible" and total_boxes > 0
+                else 0.0
+            )
+
+            total_available_items = (
+                float(
+                    pd.to_numeric(df_preview["quantity_available"], errors = "coerce")
+                    .fillna(0)
+                    .sum()
+                )
+                if "quantity_available" in df_preview.columns
+                else 0.0
+            )
+            inventory_utilization_pct = (
+                round((total_items_packed / total_available_items) * 100, 2)
+                if total_available_items > 0
+                else 0.0
+            )
+
             record_metric(
                 "module2_kitter",
                 {
@@ -195,6 +222,7 @@ if app_options == "Module 2: Packing Boxes Efficiently":
                     "num_items": len(df_preview),
                     "box_limit": box_limit,
                     "total_boxes": total_boxes,
+                    "inventory_utilization_pct": inventory_utilization_pct,
                     "duration_sec": duration_sec,
                 }
             )
