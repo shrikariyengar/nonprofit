@@ -169,35 +169,50 @@ if app_options == "Module 2: Packing Boxes Efficiently":
         st.dataframe(df_preview, use_container_width = True, hide_index = True)
 
         if st.button("Run Optimization", type = "primary", use_container_width = True):
+            start_time = time.perf_counter()
+            used_custom_inventory = uploaded_file is not None
             with st.spinner("Calculating optimal packing arrangement..."):
                 #Display Results
                 with solver_lock:
                     results = run_kitter(csv_path = inventory_path, box_volume_limit = box_limit)
-                #Check if the solver failed due to too tight of constraints
-                status = results.get("status", "Unknown")
-                total_boxes = results.get("total_boxes", 0)
+            duration_sec = round(time.perf_counter() - start_time , 2)
+            record_metric(
+                "module2_kitter",
+                {
+                    "status": results.get("status", "Unknown"),
+                    "used_custom_csv": used_custom_inventory,
+                    "num_items": len(df_preview),
+                    "box_limit": box_limit,
+                    "total_boxes": results.get("total_boxes", 0),
+                    "duration_sec": duration_sec,
+                }
+            )
+            
+            #Check if the solver failed due to too tight of constraints
+            status = results.get("status", "Unknown")
+            total_boxes = results.get("total_boxes", 0)
 
-                if status not in ("Optimal", "Feasible", "GapLimit") or total_boxes <= 0:
-                    st.error(f"Packing Status ({status}): Check your minimum item requirements against box capacity and inventory.")
-                #Otherwise, print success and information
-                else:
-                    st.success("Optimization Complete!")
-                    column1, column2 = st.columns(2)
-                    with column1:
-                        st.metric(label = "Total Boxes to Pack", value = f"{total_boxes}", border = True)
-                    with column2:
-                        st.metric(label = "Solver Status", value = status, border = True)
+            if status not in ("Optimal", "Feasible", "GapLimit") or total_boxes <= 0:
+                st.error(f"Packing Status ({status}): Check your minimum item requirements against box capacity and inventory.")
+            #Otherwise, print success and information
+            else:
+                st.success("Optimization Complete!")
+                column1, column2 = st.columns(2)
+                with column1:
+                    st.metric(label = "Total Boxes to Pack", value = f"{total_boxes}", border = True)
+                with column2:
+                    st.metric(label = "Solver Status", value = status, border = True)
 
-                    st.subheader("Items per Single Box: ")
-                    list_df = pd.DataFrame(list(results.get("manifest", {}).items()), columns = ["Items", "Units per Box"])
-                    st.dataframe(list_df, use_container_width = True, hide_index = True)
+                st.subheader("Items per Single Box: ")
+                list_df = pd.DataFrame(list(results.get("manifest", {}).items()), columns = ["Items", "Units per Box"])
+                st.dataframe(list_df, use_container_width = True, hide_index = True)
 
-                    #Leftover Inventory Supplies Output
-                    st.subheader("Remaining Warehouse Inventory")
-                    leftover_df = df_preview[["item_id", "quantity_available"]].copy()
-                    leftover_df["Used for Boxes"] = leftover_df["item_id"].map(results.get("manifest", {})) * total_boxes
-                    leftover_df["Leftover on Shelf"] = leftover_df["quantity_available"] - leftover_df["Used for Boxes"]
-                    st.dataframe(leftover_df, use_container_width = True, hide_index = True)
+                #Leftover Inventory Supplies Output
+                st.subheader("Remaining Warehouse Inventory")
+                leftover_df = df_preview[["item_id", "quantity_available"]].copy()
+                leftover_df["Used for Boxes"] = leftover_df["item_id"].map(results.get("manifest", {})) * total_boxes
+                leftover_df["Leftover on Shelf"] = leftover_df["quantity_available"] - leftover_df["Used for Boxes"]
+                st.dataframe(leftover_df, use_container_width = True, hide_index = True)
 
     else:
         st.warning("No inventory file found. Upload a CSV in sidebar or place 'inventory.csv' with columns: 'item_id', 'size_units', 'quantity_available' (optional: 'min_per_box', 'max_per_box').")
