@@ -123,6 +123,30 @@ def plot_route(df, all_routes, output_path = "route_map.html"):
     route_map.save(output_path)
     return output_path
 
+def compute_native_baseline_distance(
+        distance_matrix, demands, vehicle_capacity: int, depot: int = 0
+) -> float:
+    #Visit Stops in sequential order, returning to depot when capacity is exceeded
+    total_dist = 0.0
+    current_node = depot
+    current_load = 0
+
+    for stop in range(len(demands)):
+        if stop == depot:
+            continue
+        demand = 0 if stop >= len(demands) else demands[stop]
+
+        if current_load + demand > vehicle_capacity and current_node != depot:
+            total_dist += distance_matrix[current_node][depot]
+            current_node = depot
+            current_load = 0
+        total_dist += distance_matrix[current_node][stop]
+        current_node = stop
+        current_load += demand
+    if current_node != depot:
+        total_dist += distance_matrix[current_node][depot]
+    return round(float(total_dist), 4)
+
 #main function
 def run_routing(csv_path = "stops.csv", num_vehicles = 1, vehicle_capacity = 5, map_output_path = "route_map.html"):
     #Load the CSV data in again
@@ -255,9 +279,25 @@ def run_routing(csv_path = "stops.csv", num_vehicles = 1, vehicle_capacity = 5, 
         print(f"Total Distance across all vehicles: {total_distance} miles")
         print(f"Total Load delivered across all vehicles {total_load} units")
 
+        baseline_distance = compute_native_baseline_distance(
+            distance_matrix = data["distance_matrix"],
+            demands = data["demands"],
+            vehicle_capacity = vehicle_capacity,
+            depot = 0,
+        )
+
+        miles_saved = round(baseline_distance - total_distance, 4)
+        route_reduction_pct = (
+            round((miles_saved / baseline_distance) * 100, 2)
+            if baseline_distance > 0
+            else 0.0
+        )
         return {
             "status": "Success",
             "total_distance": total_distance,
+            "baseline_distance": baseline_distance,
+            "miles_saved": miles_saved,
+            "route_reduction_pct": route_reduction_pct,
             "total_load": total_load,
             "route_details": route_details,
             "map_file": map_file,
