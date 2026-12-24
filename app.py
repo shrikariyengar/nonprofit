@@ -35,7 +35,7 @@ if app_options == "Module 1: Vehicle Routing":
     st.header("Vehicle Routing Optimizer")
     st.markdown("Optimize delivery routes for supplies (factors in vehicle capacities)")
     st.info("What is a unit? Pick one consistent load-unit such as 1 packed box, 1 crate, or " \
-    "10 lbs and use that same unit for both 'Demand' and 'Vehicle Capacity' in the CSV sidebar.")
+    "10 lbs and use that same unit for both 'Demand' and 'Vehicle Capacity' in the CSV sidebar. Note: Route distances and mileage savings are measured in miles from Latitude/Longitude coordinates)")
     st.sidebar.subheader("Routing Data Input")
     uploaded_stops = st.sidebar.file_uploader("Upload Custom Stops CSV", type = ["csv"])
 
@@ -73,6 +73,13 @@ if app_options == "Module 1: Vehicle Routing":
                 with solver_lock:
                     results = run_routing(csv_path = stops_path, num_vehicles = num_vehicles, vehicle_capacity = vehicle_capacity, map_output_path = map_output_path)
             duration_sec = round(time.perf_counter() - start_time, 2)
+            #Clean and round total distance
+            raw_total_distance = results.get("total_distance")
+            clean_total_distance = (
+                round(raw_total_distance, 4)
+                if isinstance(raw_total_distance, (int, float))
+                else raw_total_distance
+            )
             record_metric(
                 "module1_routing",
                 {
@@ -81,7 +88,7 @@ if app_options == "Module 1: Vehicle Routing":
                     "num_stops": len(df_stops),
                     "num_vehicles": num_vehicles,
                     "vehicle_capacity": vehicle_capacity,
-                    "total_distance": results.get("total_distance"),
+                    "total_distance": clean_total_distance,
                     "baseline_distance": results.get("baseline_distance"),
                     "miles_saved": results.get("miles_saved"),
                     "route_reduction_pct": results.get("route_reduction_pct"),
