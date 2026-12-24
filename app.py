@@ -68,11 +68,28 @@ if app_options == "Module 1: Vehicle Routing":
         if st.button("Run Vehicle Routing", type = "primary", width = "stretch"):
             start_time = time.perf_counter() 
             used_custom_stops = uploaded_stops is not None
-            with st.spinner("Calculating optimal delivery route[s]"):
-                map_output_path = os.path.join(session_dir, "route_map.html")
-                with solver_lock:
-                    results = run_routing(csv_path = stops_path, num_vehicles = num_vehicles, vehicle_capacity = vehicle_capacity, map_output_path = map_output_path)
-            duration_sec = round(time.perf_counter() - start_time, 2)
+            try: 
+                with st.spinner("Calculating optimal delivery route[s]"):
+                    map_output_path = os.path.join(session_dir, "route_map.html")
+                    with solver_lock:
+                        results = run_routing(csv_path = stops_path, num_vehicles = num_vehicles, vehicle_capacity = vehicle_capacity, map_output_path = map_output_path)
+            except ValueError as exc:
+                duration_sec = round(time.perf_counter() - start_time, 2)
+                record_metric(
+                    "module1_routing",
+                    {
+                        "status": "Error",   
+                        "used_custom_csv": used_custom_stops,
+                        "num_stops": len(df_stops),
+                        "num_vehicles": num_vehicles,
+                        "vehicle_capacity": vehicle_capacity,
+                        "duration_sec": duration_sec,
+                    },
+                )
+                st.error(f"Could not process stops file: {exc}")
+                st.stop()
+
+            duration_sec = round(time.perf_counter() - start_time, 2)    
             #Clean and round total distance
             raw_total_distance = results.get("total_distance")
             clean_total_distance = (
