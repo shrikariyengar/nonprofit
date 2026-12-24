@@ -272,7 +272,10 @@ if app_options == "Module 2: Packing Boxes Efficiently":
 
                 #Leftover Inventory Supplies Output
                 st.subheader("Remaining Warehouse Inventory")
-                manifest_map = results.get("manifest", {})
+                manifest_map = {
+                    str(k).strip(): v
+                    for k, v in (results.get("manifest") or {}).items()
+                }
                 leftover_df = df_preview[["item_id", "quantity_available"]].copy()
                 clean_ids = leftover_df["item_id"].astype(str).str.strip()
                 units_per_box_map = clean_ids.map(
