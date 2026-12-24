@@ -254,8 +254,9 @@ if app_options == "Module 2: Packing Boxes Efficiently":
             #Check if the solver failed due to too tight of constraints
             status = results.get("status", "Unknown")
             total_boxes = results.get("total_boxes", 0)
-
-            if status not in ("Optimal", "Feasible", "GapLimit") or total_boxes <= 0:
+            if status == "Error" and results.get("error_msg"):
+                st.error(results["error_msg"])
+            elif status not in ("Optimal", "Feasible", "GapLimit") or total_boxes <= 0:
                 st.error(f"Packing Status ({status}): Check your minimum item requirements against box capacity and inventory.")
             #Otherwise, print success and information
             else:
