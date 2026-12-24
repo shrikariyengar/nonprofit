@@ -153,7 +153,8 @@ if app_options == "Module 2: Packing Boxes Efficiently":
         max_value = 200,
         value = 15,
         help = "Total size points one box can hold, using the same scale as 'size_units' "
-        "in your CSV (e.g., if a box holds 15, it fits 5 3-point items")
+        "in your CSV (e.g., if a box holds 15, it fits 5 3-point items"
+        )
 
     if uploaded_file is not None:
         inventory_path = os.path.join(session_dir, "temp_inventory.csv")
