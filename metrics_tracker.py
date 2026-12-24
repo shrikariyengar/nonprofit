@@ -36,8 +36,8 @@ def _append_to_sheet(payload: dict) -> None:
             details.get("duration_sec", ""),
             json.dumps(details),
         ]
-
-        worksheet.append_row(row, value_input_option = "USER_ENTERED")
+        safe_row = ["" if v is None else v for v in row]
+        worksheet.append_row(safe_row, value_input_option = "USER_ENTERED")
     except Exception as exc:
         print(f"METRIC_SHEET_ERROR: {exc}", flush = True)
 
