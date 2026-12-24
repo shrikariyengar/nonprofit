@@ -53,6 +53,9 @@ def record_metric(event_type: str, details: dict) -> None:
     #Prints to logs for testing
     print(f"METRIC: {json.dumps(payload)}", flush = True)
 
+    #Append to Google Sheets
+    _append_to_sheet(payload)
+
     #If webhook URL is in secrets, send for permanant storage
     webhook_url = st.secrets.get("METRICS_WEBHOOK_URL", "")
     if webhook_url:
