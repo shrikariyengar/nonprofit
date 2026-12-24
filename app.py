@@ -196,6 +196,18 @@ if app_options == "Module 2: Packing Boxes Efficiently":
         df_preview.columns = df_preview.columns.str.strip().str.lower()
         st.dataframe(df_preview, width = "stretch", hide_index = True)
 
+        dirty_cols = []
+        for col in ("size_units", "quantity_available", "min_per_box", "max_per_box"):
+            if col in df_preview.columns:
+                raw_non_null = df_preview[col].notna()
+                coerced = pd.to_numeric(df_preview[col], errors = "coerce")
+                if (raw_non_null & coerced.isna()).any():
+                    dirty_cols.append(col)
+        if dirty_cols:
+            st.info(
+                f"Note: Use numbers only in {', '.join(dirty_cols)}. "
+                "Non-numeric entries in 'quantity_available' or 'min_per_box' are treated as 0."
+            )
         if st.button("Run Optimization", type = "primary", width = "stretch"):
             start_time = time.perf_counter()
             used_custom_inventory = uploaded_file is not None
