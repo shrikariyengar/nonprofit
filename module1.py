@@ -16,29 +16,34 @@ def geocode_addresses(df):
     geolocator = Nominatim(user_agent = "community_logistics_optimizer_v1")
     latitudes = []
     longitudes = []
-    for idx, row in df.iterrows():
+    for _, row in df.iterrows():
         lat = row.get("latitude")
         lon = row.get("longitude")
-        if (
-            pd.isna(lat)
-            or pd.isna(lon)
-            or (isinstance(lat, str) and not lat.strip())
-        ):
-            address = row.get("address")
-            if pd.notna(address) and str(address).strip():
-                try:
-                    loc = geolocator.geocode(str(address))
-                    if loc:
-                        lat, lon = loc.latitude, loc.longitude
-                    else:
-                        raise ValueError(f"Could not find coordinates for address: '{address}'")
-                    time.sleep(1.1)
-                except ValueError:
-                    raise
-                except Exception:
-                    raise ValueError(f"Geocoding service timed out for address: '{address}'")
-            latitudes.append(float(lat)) 
+        has_lat = pd.notna(lat) and not (isinstance(lat, str) and not lat.strip())
+        has_lon = pd.notna(lon) and not (isinstance(lon, str) and not lon.strip())
+        if has_lat and has_lon:
+            latitudes.append(float(lat))
             longitudes.append(float(lon))
+            continue
+
+        address = row.get("address")
+        if pd.isna(address) or not str(address).strip():
+            raise ValueError(
+                "Missing latitude/longitude and no address provided for a stop."
+            )
+        clean_address = str(address).strip()
+        try:
+            loc = geolocator.geocode(clean_address)
+            time.sleep(1.1)
+        except Exception as exc:
+            raise ValueError(
+                f"Geocoding service error or timeout for address: '{clean_address}'"
+            ) from exc
+        if not loc:
+            raise ValueError(f"Could not find coordinates for address: '{clean_address}'")
+            
+        latitudes.append(float(loc.latitude)) 
+        longitudes.append(float(loc.longitude))
     df["latitude"] = latitudes
     df["longitude"] = longitudes
     return df
