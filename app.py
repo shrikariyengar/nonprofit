@@ -177,14 +177,21 @@ if app_options == "Module 2: Packing Boxes Efficiently":
                 with solver_lock:
                     results = run_kitter(csv_path = inventory_path, box_volume_limit = box_limit)
             duration_sec = round(time.perf_counter() - start_time , 2)
+            raw_status = results.get("status", "Unknown")
+            total_boxes = results.get("total_boxes", 0)
+            metric_status = (
+                "Infeasible"
+                if raw_status in ("Optimal", "Feasible", "GapLimit") and total_boxes <= 0
+                else raw_status
+            )
             record_metric(
                 "module2_kitter",
                 {
-                    "status": results.get("status", "Unknown"),
+                    "status": metric_status,
                     "used_custom_csv": used_custom_inventory,
                     "num_items": len(df_preview),
                     "box_limit": box_limit,
-                    "total_boxes": results.get("total_boxes", 0),
+                    "total_boxes": total_boxes,
                     "duration_sec": duration_sec,
                 }
             )
