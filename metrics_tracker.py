@@ -23,7 +23,7 @@ def _append_to_sheet(payload: dict) -> None:
         creds_info = dict(st.secrets["gcp_service_account"])
         creds = Credentials.from_service_account_info(creds_info, scopes = SCOPES)
         client = gspread.authorize(creds)
-        sheet_name = st.secrets.get("telemetry", {}). get("sheet_name", "Logistics Metrics Tracker")
+        sheet_name = st.secrets.get("telemetry", {}).get("sheet_name", "Logistics Metrics Tracker")
         worksheet = client.open(sheet_name).sheet1
 
         details = payload.get("details", {})
@@ -61,6 +61,6 @@ def record_metric(event_type: str, details: dict) -> None:
     if webhook_url:
         try:
             requests.post(webhook_url, json = payload, timeout = 2)
-        except:
+        except Exception:
             #Don't let tracker break nonprofit's optimzation run
             pass

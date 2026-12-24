@@ -112,7 +112,7 @@ if app_options == "Module 1: Vehicle Routing":
                         st.dataframe(df_routes, width = "stretch", hide_index = True)
 
                         #Download button for vehicles
-                        route_text = "\n".join([f'Driver {r['Vehicle']}: \nRoute: {r['Route']} \nTotal Distance: {r['Distance (miles)']} miles \n Total Load: {r['Load (units)']} units'
+                        route_text = "\n".join([f'Driver {r["Vehicle"]}: \nRoute: {r["Route"]} \nTotal Distance: {r["Distance (miles)"]} miles \n Total Load: {r["Load (units)"]} units'
                         for r in route_details
                         ])
                         st.download_button(
@@ -163,7 +163,7 @@ if app_options == "Module 2: Packing Boxes Efficiently":
         max_value = 200,
         value = 15,
         help = "Total size points one box can hold, using the same scale as 'size_units' "
-        "in your CSV (e.g., if a box holds 15, it fits 5 3-point items"
+        "in your CSV (e.g., if a box holds 15, it fits 5 3-point items)."
         )
 
     if uploaded_file is not None:
