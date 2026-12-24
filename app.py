@@ -255,9 +255,18 @@ if app_options == "Module 2: Packing Boxes Efficiently":
 
                 #Leftover Inventory Supplies Output
                 st.subheader("Remaining Warehouse Inventory")
+                manifest_map = results.get("manifest", {})
                 leftover_df = df_preview[["item_id", "quantity_available"]].copy()
-                leftover_df["Used for Boxes"] = leftover_df["item_id"].map(results.get("manifest", {})) * total_boxes
-                leftover_df["Leftover on Shelf"] = leftover_df["quantity_available"] - leftover_df["Used for Boxes"]
+                clean_ids = leftover_df["item_id"].astype(str).str.strip()
+                units_per_box_map = clean_ids.map(
+                    lambda k: manifest_map.get(k, 0)
+                ).fillna(0)
+                leftover_df["Used for Boxes"] = units_per_box_map * total_boxes
+                leftover_df["Leftover on Shelf"] = (
+                    pd.to_numeric(leftover_df["quantity_available"], errors = "coerce").fillna(0)
+                    - leftover_df["Used for Boxes"]
+                )
+
                 st.dataframe(leftover_df, width = "stretch", hide_index = True)
 
     else:
