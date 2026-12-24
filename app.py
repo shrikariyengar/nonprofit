@@ -269,7 +269,15 @@ if app_options == "Module 2: Packing Boxes Efficiently":
             if status == "Error" and results.get("error_msg"):
                 st.error(results["error_msg"])
             elif status not in ("Optimal", "Feasible", "GapLimit") or total_boxes <= 0:
-                st.error(f"Packing Status ({status}): Check your minimum item requirements against box capacity and inventory.")
+                if dirty_cols:
+                    st.error("No boxes could be packed because non-numeric entries in " 
+                             f"({ ', '.join(dirty_cols)}) were treated as 0, conflicting with "
+                             "minimum box requirements or current available stock."
+                    )
+                else:
+                    st.error("No boxes could be packed: Check your minimum item requirements "
+                             "against box volume capacity and available inventory."
+                             )
             #Otherwise, print success and information
             else:
                 st.success("Optimization Complete!")
