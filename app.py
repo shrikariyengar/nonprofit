@@ -118,7 +118,7 @@ if app_options == "Module 1: Vehicle Routing":
                     if map_file_path and os.path.exists(map_file_path):
                         with open(map_file_path, "r", encoding = "utf-8") as f:
                             map_html = f.read()
-                        st.components.v1.html(map_html, height = 575)
+                        st.iframe(map_html, height = 575)
             else:
                 st.error("Routing Infeasible: Check your vehicle capacity limits against stop demands")
     else:
