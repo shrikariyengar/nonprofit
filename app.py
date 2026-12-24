@@ -6,6 +6,9 @@ import uuid
 from module1 import run_routing
 from module2 import run_kitter
 import threading
+#Related to metrics_tracker
+import time
+from metrics_tracker import record_metric
 
 solver_lock = threading.Lock()
 
@@ -63,12 +66,27 @@ if app_options == "Module 1: Vehicle Routing":
         st.dataframe(df_stops, use_container_width = True, hide_index = True)
 
         if st.button("Run Vehicle Routing", type = "primary", use_container_width = True):
+            start_time = time.perf_counter() 
+            used_custom_stops = uploaded_stops is not None
             with st.spinner("Calculating optimal delivery route[s]"):
                 map_output_path = os.path.join(session_dir, "route_map.html")
                 with solver_lock:
                     results = run_routing(csv_path = stops_path, num_vehicles = num_vehicles, vehicle_capacity = vehicle_capacity, map_output_path = map_output_path)
-
-                if results.get("status") == "Success":
+            duration_sec = round(time.perf_counter() - start_time, 2)
+            record_metric(
+                "module1_routing",
+                {
+                    "status": results.get("status"),   
+                    "used_custom_csv": used_custom_stops,
+                    "num_stops": len(df_stops),
+                    "num_vehicles": num_vehicles,
+                    "vehicle_capacity": vehicle_capacity,
+                    "total_distance": results.get("total_distance"),
+                    "total_load": results.get("total_load"),
+                    "duration_sec": duration_sec,     
+                },
+            )
+            if results.get("status") == "Success":
                     st.success("Routing Optimization Complete!")
 
                     col1, col2 = st.columns(2)
@@ -101,8 +119,8 @@ if app_options == "Module 1: Vehicle Routing":
                         with open(map_file_path, "r", encoding = "utf-8") as f:
                             map_html = f.read()
                         st.components.v1.html(map_html, height = 575)
-                else:
-                    st.error("Routing Infeasible: Check your vehicle capacity limits against stop demands")
+            else:
+                st.error("Routing Infeasible: Check your vehicle capacity limits against stop demands")
     else:
         st.warning("No stops file found. Upload a CSV in sidebar or place 'stops.csv' with columns: 'Location_Name', 'Latitude', 'Longitude', 'Demand'.")
 
