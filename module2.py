@@ -16,19 +16,31 @@ def run_kitter(csv_path = "inventory.csv", box_volume_limit = 15):
             "manifest": {},
             "error_msg": f"Missing required columns[s]: { ', '.join(missing)}"
         }
+    #Normalize item_id and drop the blank IDS
+    df["item_id"] = df["item_id"].astype(str).str.strip()
+    df = df[df["item_id"] != ""]
 
-    problem = pulp.LpProblem("Nonprofit_Optimization", pulp.LpMaximize)
-
-    #Fill in missing optional columns with default values
+    #Coerce numeric fields to avoid TypeError
+    df["size_units"] = pd.to_numeric(df["size_units"], errors = "coerce")
+    df["quantity_available"] = pd.to_numeric(df["quantity_available"], errors = "coerce").fillna(0)
+    if df.empty or df["size_units"].isna().any() or (df["size_units"] <= 0).any():
+        return {
+            "status": "Error",
+            "total_boxes": 0,
+            "manifest": {},
+            "error_msg": "Each row must have a positive numeric 'size_units' value."
+        }
     if "min_per_box" not in df.columns:
         df["min_per_box"] = 0
     else:
-        df["min_per_box"] = df["min_per_box"].fillna(0)
+        df["min_per_box"] = pd.to_numeric(df["min_per_box"], errors = "coerce").fillna(0)
 
     if "max_per_box" not in df.columns:
         df["max_per_box"] = 999999
     else:
-        df["max_per_box"] = df["max_per_box"].fillna(999999)
+        df["max_per_box"] = pd.to_numeric(df["max_per_box"], errors = "coerce").fillna(999999)
+
+    problem = pulp.LpProblem("Nonprofit_Optimization", pulp.LpMaximize)
 
     BOX_VOLUME_LIMIT = box_volume_limit
 
@@ -92,7 +104,8 @@ def run_kitter(csv_path = "inventory.csv", box_volume_limit = 15):
     return {
         "status": status_label,
         "total_boxes": total_boxes,
-        "manifest": manifest
+        "manifest": manifest,
+        "error_msg": None,
     }
 
 if __name__ == "__main__":
