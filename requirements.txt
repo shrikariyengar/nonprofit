@@ -6,3 +6,5 @@ folium
 highspy
 geopy
 requests
+gspread
+google-auth
