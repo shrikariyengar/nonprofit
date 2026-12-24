@@ -63,9 +63,9 @@ if app_options == "Module 1: Vehicle Routing":
     if os.path.exists(stops_path):
         st.subheader("Current Delivery Stops Preview")
         df_stops = pd.read_csv(stops_path)
-        st.dataframe(df_stops, use_container_width = True, hide_index = True)
+        st.dataframe(df_stops, width = "stretch", hide_index = True)
 
-        if st.button("Run Vehicle Routing", type = "primary", use_container_width = True):
+        if st.button("Run Vehicle Routing", type = "primary", width = "stretch"):
             start_time = time.perf_counter() 
             used_custom_stops = uploaded_stops is not None
             with st.spinner("Calculating optimal delivery route[s]"):
@@ -99,7 +99,7 @@ if app_options == "Module 1: Vehicle Routing":
                     route_details = results.get("route_details", [])
                     if route_details:
                         df_routes = pd.DataFrame(results.get("route_details")) 
-                        st.dataframe(df_routes, use_container_width = True, hide_index = True)
+                        st.dataframe(df_routes, width = "stretch", hide_index = True)
 
                         #Download button for vehicles
                         route_text = "\n".join([f'Driver {r['Vehicle']}: \nRoute: {r['Route']} \nTotal Distance: {r['Distance (miles)']} miles \n Total Load: {r['Load (units)']} units'
@@ -166,9 +166,9 @@ if app_options == "Module 2: Packing Boxes Efficiently":
         st.subheader("Current Inventory Preview")
         df_preview = pd.read_csv(inventory_path, comment = "#", skipinitialspace = True)
         df_preview.columns = df_preview.columns.str.strip().str.lower()
-        st.dataframe(df_preview, use_container_width = True, hide_index = True)
+        st.dataframe(df_preview, width = "stretch", hide_index = True)
 
-        if st.button("Run Optimization", type = "primary", use_container_width = True):
+        if st.button("Run Optimization", type = "primary", width = "stretch"):
             start_time = time.perf_counter()
             used_custom_inventory = uploaded_file is not None
             with st.spinner("Calculating optimal packing arrangement..."):
@@ -187,7 +187,7 @@ if app_options == "Module 2: Packing Boxes Efficiently":
                     "duration_sec": duration_sec,
                 }
             )
-            
+
             #Check if the solver failed due to too tight of constraints
             status = results.get("status", "Unknown")
             total_boxes = results.get("total_boxes", 0)
@@ -205,14 +205,14 @@ if app_options == "Module 2: Packing Boxes Efficiently":
 
                 st.subheader("Items per Single Box: ")
                 list_df = pd.DataFrame(list(results.get("manifest", {}).items()), columns = ["Items", "Units per Box"])
-                st.dataframe(list_df, use_container_width = True, hide_index = True)
+                st.dataframe(list_df, width = "stretch", hide_index = True)
 
                 #Leftover Inventory Supplies Output
                 st.subheader("Remaining Warehouse Inventory")
                 leftover_df = df_preview[["item_id", "quantity_available"]].copy()
                 leftover_df["Used for Boxes"] = leftover_df["item_id"].map(results.get("manifest", {})) * total_boxes
                 leftover_df["Leftover on Shelf"] = leftover_df["quantity_available"] - leftover_df["Used for Boxes"]
-                st.dataframe(leftover_df, use_container_width = True, hide_index = True)
+                st.dataframe(leftover_df, width = "stretch", hide_index = True)
 
     else:
         st.warning("No inventory file found. Upload a CSV in sidebar or place 'inventory.csv' with columns: 'item_id', 'size_units', 'quantity_available' (optional: 'min_per_box', 'max_per_box').")
