@@ -1,4 +1,5 @@
 Stop_ID,Location_Name,Latitude,Longitude,Address,Demand
-0,Central Food Bank (Depot),33.7490,-84.3880,0
-1,Westside Community Center,33.7550,-84.4010,3
-2,Northside Shelter,33.7800,-84.3900,2
+0,Chamblee Community Food Hub (Depot),33.8920,-84.2988,"4147 Chamblee Dunwoody Rd, Atlanta, GA 30341",0
+1,Brookhaven Senior Living,33.8602,-84.3396,"3110 Ashford Dunwoody Rd, Brookhaven, GA 30319",2
+2,Doraville Family Pantry,,,"5879 New Peachtree Rd, Doraville, GA 30340",2
+3,Dunwoody Youth Center,33.9462,-84.3346,"4755 N Peachtree Rd, Dunwoody, GA 30338",1
