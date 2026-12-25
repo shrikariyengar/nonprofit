@@ -29,6 +29,11 @@ st.markdown("Module 1 (Vehicle Routing) and Module 2 (Box Packing Optimization) 
 st.divider()
 
 st.sidebar.header("Different Modes and Settings")
+org_name = st.sidebar.text_input(
+    "Organization Name (Optional)",
+    placeholder = "e.g., Chamblee Food Pantry",
+    help = "Optional: Enter your pantry or organization name: "
+).strip()
 app_options = st.sidebar.selectbox("Select Module", ["Module 1: Vehicle Routing", "Module 2: Packing Boxes Efficiently"])
 #====================MODULE 1====================
 if app_options == "Module 1: Vehicle Routing":
@@ -101,6 +106,7 @@ if app_options == "Module 1: Vehicle Routing":
             record_metric(
                 "module1_routing",
                 {
+                    "organization": org_name or "Anonymous",
                     "status": results.get("status"),   
                     "used_custom_csv": used_custom_stops,
                     "num_stops": len(df_stops),
@@ -257,6 +263,7 @@ if app_options == "Module 2: Packing Boxes Efficiently":
             record_metric(
                 "module2_kitter",
                 {
+                    "organization": org_name or "Anonymous",
                     "status": metric_status,
                     "used_custom_csv": used_custom_inventory,
                     "num_items": len(df_preview),
