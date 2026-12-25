@@ -17,8 +17,8 @@ def run_kitter(csv_path = "inventory.csv", box_volume_limit = 15):
             "error_msg": f"Missing required columns[s]: { ', '.join(missing)}"
         }
     #Normalize item_id and drop the blank IDS
-    df["item_id"] = df["item_id"].astype(str).str.strip()
-    df = df[df["item_id"] != ""]
+    df["item_id"] = df["item_id"].fillna("").astype(str).str.strip()
+    df = df[~df["item_id"].str.lower().isin(["", "nan", "none"])].copy()
     if df.empty:
         return {
             "status": "Error",
