@@ -19,6 +19,13 @@ def run_kitter(csv_path = "inventory.csv", box_volume_limit = 15):
     #Normalize item_id and drop the blank IDS
     df["item_id"] = df["item_id"].astype(str).str.strip()
     df = df[df["item_id"] != ""]
+    if df.empty:
+        return {
+            "status": "Error",
+            "total_boxes": 0,
+            "manifest": {},
+            "error_msg": "No valid items found: every row has a blank 'item_id'. Please enter an item name for at least one row.",
+        }
 
     #Coerce numeric fields to avoid TypeError
     df["size_units"] = pd.to_numeric(df["size_units"], errors = "coerce")
