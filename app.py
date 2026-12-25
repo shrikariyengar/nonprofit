@@ -130,8 +130,11 @@ if app_options == "Module 1: Vehicle Routing":
                         st.dataframe(df_routes, width = "stretch", hide_index = True)
 
                         #Download button for vehicles
-                        route_text = "\n".join([f'Driver {r["Vehicle"]}: \nRoute: {r["Route"]} \nTotal Distance: {r["Distance (miles)"]} miles \n Total Load: {r["Load (units)"]} units'
-                        for r in route_details
+                        route_text = "\n".join([
+                            f'Driver {r["Vehicle"]}: UNASSIGNED (Not needed for this route)'
+                            if r["Distance (miles)"] == 0
+                            else f'Driver {r["Vehicle"]}: \nRoute: {r["Route"]} \nTotal Distance: {r["Distance (miles)"]} miles \n Total Load: {r["Load (units)"]} units'
+                            for r in route_details
                         ])
                         st.download_button(
                             label = "Download Driver Route Instruction (TXT)",
