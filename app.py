@@ -36,6 +36,7 @@ if app_options == "Module 1: Vehicle Routing":
     st.markdown("Optimize delivery routes for supplies (factors in vehicle capacities)")
     st.info("What is a unit? Pick one consistent load-unit such as 1 packed box, 1 crate, or " \
     "10 lbs and use that same unit for both 'Demand' and 'Vehicle Capacity' in the CSV sidebar. Note: Route distances and mileage savings are measured in miles from Latitude/Longitude coordinates)")
+    st.info("Enter either street 'Address' OR 'Latitude'/'Longitude coordinates for each stop")
     st.sidebar.subheader("Routing Data Input")
     uploaded_stops = st.sidebar.file_uploader("Upload Custom Stops CSV", type = ["csv"])
 
