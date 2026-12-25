@@ -62,9 +62,33 @@ def create_model(csv_path = "stops.csv", num_vehicles = 1, vehicle_capacity = 5)
         raise ValueError(
             "Stops CSV must either include latitude/longitude or an address column."
         )
+    for col in ("latitude", "longitude"):
+        coerced_coord = pd.to_numeric(df[col], errors = "coerce")
+        if coerced_coord.isna().any():
+            raise ValueError(f"Stops CSV has invalid or missing '{col}' values.")
+        df[col] = coerced_coord.astype(float)
+    raw_demand = df["demand"]
+    coerced_demand = pd.to_numeric(raw_demand, errors = "coerce")
+    bad_demand_mask = raw_demand.notna() & coerced_demand.isna()
+    if bad_demand_mask.any():
+        bad_vals = raw_demand[bad_demand_mask].astype(str).unique().tolist()
+        raise ValueError(
+            f"Stops CSV has non-numeric 'Demand' values ({', '.join(bad_vals)}). Use numbers only."
+        )
 
+    if coerced_demand.isna().any():
+        raise ValueError("Stops CSV has missing or blank 'Demand' values. Fill in a number for every stop.")
 
-    data["demands"] = df["demand"].tolist()
+    if (coerced_demand % 1 == 0).all():
+        data["demands"] = coerced_demand.astype(int).tolist()
+    else:
+        data["demands"] = coerced_demand.astype(float).tolist()
+    if df.empty:
+        raise ValueError("Stops CSV contains no delivery stops")
+    if vehicle_capacity <= 0:
+        raise ValueError("Vehicle capacity must be greater than 0.")
+    if (coerced_demand < 0).any():
+        raise ValueError("Stops CSV has negative 'Demand' values. Demand must be 0 or greater")    
 
     #Extract the latitude and longitude for distances
     latitudes = df["latitude"].values
