@@ -18,7 +18,7 @@ def safe_read_csv(path, **kwargs):
         return pd.read_csv(path, encoding = "latin-1", **kwargs)
     except pd.errors.EmptyDataError as exc:
         raise ValueError("The CSV file is empty.") from exc
-    except pd.errors.ParseError as exc:
+    except pd.errors.ParserError as exc:
         raise ValueError(f"Could not parse CSV formatting: {exc}") from exc
 
 #Get exact folder where app.py is saved
