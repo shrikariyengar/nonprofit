@@ -76,7 +76,11 @@ if app_options == "Module 1: Vehicle Routing":
 
     if os.path.exists(stops_path):
         st.subheader("Current Delivery Stops Preview")
-        df_stops = pd.read_csv(stops_path)
+        try:
+            df_stops = safe_read_csv(stops_path)
+        except ValueError as exc:
+            st.error(f"Could not read stops CSV: {exc}")
+            st.stop()
         st.dataframe(df_stops, width = "stretch", hide_index = True)
 
         if st.button("Run Vehicle Routing", type = "primary", width = "stretch"):
@@ -210,7 +214,11 @@ if app_options == "Module 2: Packing Boxes Efficiently":
     if os.path.exists(inventory_path):
         #Table
         st.subheader("Current Inventory Preview")
-        df_preview = pd.read_csv(inventory_path, comment = "#", skipinitialspace = True)
+        try:
+            df_preview = safe_read_csv(inventory_path, comment = "#", skipinitialspace = True)
+        except ValueError as exc:
+            st.error(f"Could not read inventory CSV: {exc}")
+            st.stop()
         df_preview.columns = df_preview.columns.str.strip().str.lower()
         st.dataframe(df_preview, width = "stretch", hide_index = True)
 
