@@ -11,7 +11,15 @@ import time
 from metrics_tracker import record_metric
 
 solver_lock = threading.Lock()
-
+def safe_read_csv(path, **kwargs):
+    try:
+        return pd.read_csv(path, **kwargs)
+    except UnicodeDecodeError:
+        return pd.read_csv(path, encoding = "latin-1", **kwargs)
+    except pd.errors.EmptyDataError as exc:
+        raise ValueError("The CSV file is empty.") from exc
+    except pd.errors.ParseError as exc:
+        raise ValueError(f"Could not parse CSV formatting: {exc}") from exc
 
 #Get exact folder where app.py is saved
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
