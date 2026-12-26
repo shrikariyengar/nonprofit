@@ -47,6 +47,15 @@ def run_kitter(csv_path = "inventory.csv", box_volume_limit = 15):
     else:
         df["max_per_box"] = pd.to_numeric(df["max_per_box"], errors = "coerce").fillna(999999)
 
+    df = (
+        df.groupby("item_id", as_index = False)
+        .agg(
+            size_units = ("size_units", "first"),
+            quantity_available = ("quantity_available", "sum"),
+            min_per_box = ("min_per_box", "max"),
+            max_per_box = ("max_per_box", "min"),
+        )
+    )
     problem = pulp.LpProblem("Nonprofit_Optimization", pulp.LpMaximize)
 
     BOX_VOLUME_LIMIT = box_volume_limit
