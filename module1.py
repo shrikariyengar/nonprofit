@@ -79,17 +79,17 @@ def create_model(csv_path = "stops.csv", num_vehicles = 1, vehicle_capacity = 5)
     if coerced_demand.isna().any():
         raise ValueError("Stops CSV has missing or blank 'Demand' values. Fill in a number for every stop.")
 
-    if (coerced_demand % 1 == 0).all():
-        data["demands"] = coerced_demand.astype(int).tolist()
-    else:
-        data["demands"] = coerced_demand.astype(float).tolist()
+
     if df.empty:
         raise ValueError("Stops CSV contains no delivery stops")
     if vehicle_capacity <= 0:
         raise ValueError("Vehicle capacity must be greater than 0.")
     if (coerced_demand < 0).any():
         raise ValueError("Stops CSV has negative 'Demand' values. Demand must be 0 or greater")    
+    if (coerced_demand % 1 != 0).any():
+        raise ValueError("Stops CSV has decimal 'Demand' values. Use whole numbers only.")
 
+    data["demands"] = coerced_demand.astype(int).tolist()
     #Extract the latitude and longitude for distances
     latitudes = df["latitude"].values
     longitudes = df["longitude"].values
